@@ -160,8 +160,13 @@ function scale_transconductance(g::Quantity)
 end
 
 
+# A plain number has no unit to choose a prefix for
+scale_quantity(x::Number) = x
+
 function scale_quantity(x::Quantity)
-    if isradps(x)
+    if dimension(x) == NoDims && !(israd(x) || is°(x))
+        return uconvert(NoUnits, x)          # a ratio such as kΩ/Ω is a plain number
+    elseif isradps(x)
         return scale_rad(x)
     elseif isHz(x)
         return scale_Hz(x)
@@ -202,11 +207,17 @@ function dumpbuffer()
 end
 export be_quiet,be_verbose,dumpbuffer
 
+# `x => u"mA"` converts units in version 1. Version 2 doesn't have it: there, `=>` is only
+# Julia's pair operator. (These are plain warnings because Julia hides Base.depwarn by default.)
 function (=>)(x::Quantity,s::Unitful.FreeUnits)
+    @warn """Converting units with `=>` is deprecated and will not work in Microelectronics 2.
+        Use `|>` instead: write `x |> u"mA"`, not `x => u"mA"`.""" maxlog=1
     uconvert(s,x)
 end
 
 function (=>)(x::Number,s::Unitful.FreeUnits)
+    @warn """Adding a unit to a number with `=>` is deprecated and will not work in Microelectronics 2.
+        Multiply instead: write `x*u"mA"`, not `x => u"mA"`.""" maxlog=1
     s*x
 end
 
@@ -1059,6 +1070,10 @@ Run an analysis on it with [`simulate`](@ref).
 """
 function load_netlist(n::AbstractString)
     register_mosfets(n)                 # see Transistors.jl
+    # BSIM3 models (ami06N/ami06P) would otherwise write a parameter-check log
+    # (b3v33check.log) into the working directory whenever an instance has, say,
+    # no PD/PS given
+    NgHerb.cmd("set ng_nomodcheck")
     NgHerb.load_netlist(String(n))      # NgHerb takes a String (n may be SpiceText)
 end
 export load_netlist
@@ -1794,7 +1809,7 @@ export measure
 macro table(vars...)
     expr = Expr(:call, :ParameterTable)
     for var in vars
-        q=eval(:($(QuoteNode(var))))
+        q=var
         t=typeof(q)
         if t == Symbol
             n=String(q)
