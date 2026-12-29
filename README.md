@@ -2,8 +2,12 @@
 
 [![Stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://cjwinstead.github.io/Microelectronics.jl/stable/)
 [![Dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://cjwinstead.github.io/Microelectronics.jl/dev/)
-[![Build Status](https://github.com/cjwinstead/Microelectronics.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/cjwinstead/Microelectronics.jl/actions/workflows/CI.yml?query=branch%3Amain)
+[![Build Status](https://github.com/cjwinstead/Microelectronics.jl/actions/workflows/CI.yml/badge.svg?branch=v1.x.x)](https://github.com/cjwinstead/Microelectronics.jl/actions/workflows/CI.yml?query=branch%3Av1.x.x)
 [![Coverage](https://codecov.io/gh/cjwinstead/Microelectronics.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/cjwinstead/Microelectronics.jl)
+
+**This is version 1, which gets fixes only.** New work is in version 2, on the
+[`main`](https://github.com/cjwinstead/Microelectronics.jl) branch. To stay with version 1, install it
+with `pkg> add Microelectronics@1`.
 
 Microelectronics.jl builds circuits in Julia, simulates them with
 [ngspice](https://ngspice.sourceforge.io/) through

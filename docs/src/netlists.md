@@ -31,6 +31,8 @@ Every element constructor takes its arguments in the order
   `Resistor("load", ...)` is `Rload` and `Vdc("in", ...)` is `Vin`. SPICE
   names are not case sensitive.
 - **Nodes** can be integers, strings or symbols. Node `0` is ground.
+- **Units** are converted with `|>`: `2200.0u"Ω" |> u"kΩ"` is `2.2 kΩ`. (Older notebooks
+  may use `=>`, which now gives a warning and is not in version 2.)
 - **Values** can be quantities with units, which are written in SI units
   (`2.2u"kΩ"` becomes `2200`), plain numbers in SI units, SPICE text
   (`"4.7k"`), or a parameter name as a Symbol (`:R`, written `{R}`).

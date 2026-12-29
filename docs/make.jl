@@ -29,12 +29,11 @@ makedocs(;
     checkdocs=:exports,     # every exported name needs a docstring in the manual
 )
 
-# main's latest commit is published under /dev, releases under /stable and
-# /vX.Y, and the dev branch (the next major version) under /next. Both
-# branches list all of them so the version menu stays the same whichever
-# branch deployed last.
+# Releases are published under /stable and /vX.Y, and the latest commit on main (version 2)
+# under /dev. This branch, v1.x.x, publishes its releases only. Both branches list the same
+# versions, so the version menu stays the same whichever one deployed last.
 deploydocs(;
     repo="github.com/cjwinstead/Microelectronics.jl",
     devbranch="main",
-    versions=["stable" => "v^", "v#.#", "dev" => "dev", "next" => "next"],
+    versions=["stable" => "v^", "v#.#", "dev" => "dev"],
 )

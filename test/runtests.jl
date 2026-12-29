@@ -13,6 +13,7 @@ include("spice_text.jl")
 include("parameter_table.jl")
 include("parameter_lists.jl")
 include("objects_main.jl")
+include("unit_conversion.jl")
 
 rgx=r"\s+"=>" "
 tstr(s) = strip(replace(s,rgx))

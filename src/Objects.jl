@@ -410,7 +410,7 @@ frequencies. The `nh` parameter controls how many harmonics are shown.
 Additional plot arguments are passed through to `Plots.plot` function. 
 """
 function plot(𝒮::Spectrum; nh=10,kwargs...)
-    f₀ = ustrip(𝒮.fundamental => u"Hz")
+    f₀ = ustrip(u"Hz", 𝒮.fundamental)
     Plots.plot(ustrip.(𝒮.f),[ustrip.(𝒮.db)];
         xlabel="Frequency [Hz]",
         ylabel="Magnitude [dB]",
@@ -418,7 +418,7 @@ function plot(𝒮::Spectrum; nh=10,kwargs...)
         xlims=(f₀*0.5,f₀*nh),
         kwargs...
         )    
-    vline!(ustrip(𝒮.fundamental=>u"Hz").*collect(1:nh))
+    vline!(f₀.*collect(1:nh))
 end
 
 

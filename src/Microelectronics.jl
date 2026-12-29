@@ -197,11 +197,17 @@ function dumpbuffer()
 end
 export be_quiet,dumpbuffer
 
+# `x => u"mA"` converts units in version 1. Version 2 doesn't have it: there, `=>` is only
+# Julia's pair operator. (These are plain warnings because Julia hides Base.depwarn by default.)
 function (=>)(x::Quantity,s::Unitful.FreeUnits)
+    @warn """Converting units with `=>` is deprecated and will not work in Microelectronics 2.
+        Use `|>` instead: write `x |> u"mA"`, not `x => u"mA"`.""" maxlog=1
     uconvert(s,x)
 end
 
 function (=>)(x::Number,s::Unitful.FreeUnits)
+    @warn """Adding a unit to a number with `=>` is deprecated and will not work in Microelectronics 2.
+        Multiply instead: write `x*u"mA"`, not `x => u"mA"`.""" maxlog=1
     s*x
 end
 
@@ -1368,7 +1374,7 @@ export ac
 
 
 function fft(node::String; frequency=1u"kHz", N=20, D=50)
-    T = 1/frequency => u"s"
+    T = 1/frequency |> u"s"
     tstep = T/D
     tmax  = N*T
     simulate(:tran;tstep,tmax)
@@ -1385,7 +1391,7 @@ export fft
 
 
 function distortion(spectrum::NamedTuple)
-    f0 = ustrip(spectrum.fundamental => u"Hz")
+    f0 = ustrip(u"Hz", spectrum.fundamental)
     f = spectrum.f 
     v = spectrum.mag
     ϕ = spectrum.phase
