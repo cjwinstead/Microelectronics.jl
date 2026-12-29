@@ -3,6 +3,10 @@ module Microelectronics
 using Reexport
 @reexport using OrderedCollections,Unitful,Printf
 
+# Results in the units engineers write; see units.md. The homework package shares this.
+using TidyUnits: TidyUnits, tidy, show_tidy_units
+export tidy, show_tidy_units
+
 # Plotting is done with recipes; see Plotting.jl
 import RecipesBase
 
@@ -13,7 +17,6 @@ using NgHerb: @ng_str, @real_str, @imag_str, @magnitude_str, @vec_str
 
 import Base.show
 import Base.print
-import Base.=>
     
 include("Objects.jl")
 
@@ -100,92 +103,12 @@ function scale_capacitor(c::Quantity)
 end
 
 
-function scale_current(i::Quantity)
-    if abs(i) >= 1u"MA"
-        return uconvert(u"MA", i)
-    elseif abs(i) >= 1u"kA"
-        return uconvert(u"kA", i)
-    elseif abs(i) >= 1u"A"
-        return uconvert(u"A", i)
-    elseif abs(i) >= 1u"mA"
-        return uconvert(u"mA", i)
-    elseif abs(i) >= 1u"μA"
-        return uconvert(u"μA", i)
-    elseif abs(i) >= 1u"nA"
-        return uconvert(u"nA", i)
-    elseif abs(i) >= 1u"pA"
-        return uconvert(u"pA", i)
-    elseif abs(i) >= 1u"fA"
-        return uconvert(u"fA", i)
-    else
-        return i
-    end
-end
-
-function scale_voltage(v::Quantity)
-    if abs(v) >= 1u"MV"
-        return uconvert(u"MV", v)
-    elseif abs(v) >= 1u"kV"
-        return uconvert(u"kV", v)
-    elseif abs(v) >= 1u"V"
-        return uconvert(u"V", v)
-    elseif abs(v) >= 1u"mV"
-        return uconvert(u"mV", v)
-    elseif abs(v) >= 1u"μV"
-        return uconvert(u"μV", v)
-    elseif abs(v) >= 1u"nV"
-        return uconvert(u"nV", v)
-    elseif abs(v) >= 1u"pV"
-        return uconvert(u"pV", v)
-    elseif abs(v) >= 1u"fV"
-        return uconvert(u"fV", v)
-    else
-        return v
-    end
-end
-
-
-function scale_transconductance(g::Quantity)
-    if abs(g) >= 1u"A/V"
-        return uconvert(u"A/V", g)
-    elseif abs(g) >= 1u"mA/V"
-        return uconvert(u"mA/V", g)
-    elseif abs(g) >= 1u"μA/V"
-        return uconvert(u"μA/V", g)
-    elseif abs(g) >= 1u"nA/V"
-        return uconvert(u"nA/V", g)
-    end
-    
-    return g
-end
-
-
-# A plain number has no unit to choose a prefix for
+# TidyUnits has the units and prefixes for everything but frequencies, which keep the
+# larger range here.
 scale_quantity(x::Number) = x
-
 function scale_quantity(x::Quantity)
-    if dimension(x) == NoDims && !(israd(x) || is°(x))
-        return uconvert(NoUnits, x)          # a ratio such as kΩ/Ω is a plain number
-    elseif isradps(x)
-        return scale_rad(x)
-    elseif isHz(x)
-        return scale_Hz(x)
-    elseif iss(x)
-        return scale_s(x)
-    elseif isresistor(x)
-        return scale_resistor(x)
-    elseif iscapacitor(x)
-        return scale_capacitor(x)
-    elseif isvoltage(x)
-        return scale_voltage(x)
-    elseif iscurrent(x)
-        return scale_current(x)
-    elseif istransconductance(x)
-        return scale_transconductance(x)
-    end
-    return x
+    isradps(x) ? scale_rad(x) : isHz(x) ? scale_Hz(x) : tidy(x; rescale=true)
 end
-        
 
 function model_library()
     joinpath(pkgdir(Microelectronics),"model_library.sp")
@@ -206,20 +129,6 @@ function dumpbuffer()
     NgHerb.dumpbuffer()
 end
 export be_quiet,be_verbose,dumpbuffer
-
-# `x => u"mA"` converts units in version 1. Version 2 doesn't have it: there, `=>` is only
-# Julia's pair operator. (These are plain warnings because Julia hides Base.depwarn by default.)
-function (=>)(x::Quantity,s::Unitful.FreeUnits)
-    @warn """Converting units with `=>` is deprecated and will not work in Microelectronics 2.
-        Use `|>` instead: write `x |> u"mA"`, not `x => u"mA"`.""" maxlog=1
-    uconvert(s,x)
-end
-
-function (=>)(x::Number,s::Unitful.FreeUnits)
-    @warn """Adding a unit to a number with `=>` is deprecated and will not work in Microelectronics 2.
-        Multiply instead: write `x*u"mA"`, not `x => u"mA"`.""" maxlog=1
-    s*x
-end
 
 
 #================= GLOBAL VARIABLES ==================#
@@ -314,11 +223,11 @@ export dB20
 
 
 function isradps(x::Quantity)
-    Unitful.dimension(x) == Unitful.dimension(1u"rad/s") && contains(string(x),"rad")
+    Unitful.dimension(x) == Unitful.dimension(1u"rad/s") && contains(string(unit(x)),"rad")
 end
 
 function israd(x::Quantity)
-    Unitful.dimension(x) == Unitful.dimension(1u"rad") && contains(string(x),"rad")
+    Unitful.dimension(x) == Unitful.dimension(1u"rad") && contains(string(unit(x)),"rad")
 end
 
 function iss(x::Quantity)
@@ -326,11 +235,11 @@ function iss(x::Quantity)
 end
 
 function isHz(x::Quantity)
-    Unitful.dimension(x) == Unitful.dimension(1u"Hz") && contains(string(x),"Hz")
+    Unitful.dimension(x) == Unitful.dimension(1u"Hz") && contains(string(unit(x)),"Hz")
 end
 
 function is°(x::Quantity)
-    Unitful.dimension(x) == Unitful.dimension(1u"°") && contains(string(x),"°")
+    Unitful.dimension(x) == Unitful.dimension(1u"°") && contains(string(unit(x)),"°")
 end
 
 
@@ -371,7 +280,7 @@ If `x` has some other units that reduce to dimension s^-1,
 then the units are stripped and replaced with u"rad". 
 """
 function rad(x::Quantity)
-    if contains(string(x),r".*Hz$")
+    if contains(string(unit(x)),r"Hz$")
         return uconvert(u"rad/s",x*2π)
     elseif unit(x) == u"°"
         return uconvert(u"rad",x)
@@ -429,7 +338,7 @@ the units with u"Hz". If `x` does not meet one of
 these conditions, it is returned unaltered.
 """
 function Hz(x::Quantity)
-    if contains(string(x),r".*Hz$")
+    if contains(string(unit(x)),r"Hz$")
         return uconvert(u"Hz",x)
     elseif unit(x) == u"rad*s^-1"
         return uconvert(u"Hz",x/2π)
@@ -484,16 +393,12 @@ report_number(x::Real) = @sprintf("%.*g", REPORT_DIGITS, float(x))
 report_number(x::Complex) = report_number(real(x)) * (imag(x) < 0 ? " - " : " + ") *
                             report_number(abs(imag(x))) * "im"
 
-# Value and unit text for one row of a report() table. Quantities get a
-# readable prefix (4.7 mA); a combination of units with no prefix rule, such
-# as kΩ^-1 μF^-1, is first reduced to SI units (s^-1).
+# Value and unit text for one row of a report() table, with a readable prefix (4.7 mA)
 function report_cell(val)
     val isa Quantity || return (val isa Number ? report_number(val) : string(val)), ""
     x = scale_quantity(val)
-    if unit(x) == unit(val) && occursin(r"[ ^]", string(unit(val)))
-        x = scale_quantity(upreferred(val))
-    end
-    return report_number(ustrip(x)), string(unit(x))
+    x isa Quantity || return report_number(x), ""
+    return report_number(ustrip(x)), TidyUnits.unitstr(unit(x))
 end
 
 
@@ -1394,7 +1299,7 @@ return the spectrum of the voltage at `node` from ngspice's FFT (`f`, `mag`,
 [`distortion`](@ref) uses.
 """
 function fft(node; frequency=1u"kHz", N=20, D=50)
-    T = 1/Hz(frequency) => u"s"
+    T = 1/Hz(frequency) |> u"s"
     tstep = T/D
     simulate(:tran; tstep, tmax=N*T, maxstep=tstep)   # resolve every period finely
     NgHerb.cmd("linearize")                           # resample on an even tstep grid

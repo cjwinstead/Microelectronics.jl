@@ -2,7 +2,7 @@
 Parameter lists for Netlist, Subcircuit and element constructors: every
 constructor takes the same forms, names must be unique (ignoring case), and
 subcircuit instances may only set parameters their subcircuit declares.
-Shared by the main and dev branches.
+(Version 1 has the same tests.)
 =#
 @testset "Parameter lists" begin
     flat(x) = strip(replace(string(x), r"\s+" => " "))

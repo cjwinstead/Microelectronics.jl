@@ -4,10 +4,9 @@ CurrentModule = Microelectronics
 
 # Microelectronics.jl
 
-!!! note "Next major version"
-    These pages document the `dev` branch, which will become the next major
-    version and differs from the current release in places. For the release
-    used in courses, see the [stable documentation](https://cjwinstead.github.io/Microelectronics.jl/stable/).
+!!! note "Updating from version 1?"
+    See [Moving from version 1](migration.md). Two changes affect most notebooks: units are
+    converted with `|>`, not `=>`, and Plots.jl is loaded separately.
 
 Microelectronics.jl builds circuits in Julia, simulates them with
 [ngspice](https://ngspice.sourceforge.io/) (through
@@ -62,6 +61,7 @@ With Plots loaded, `bode("out")` draws the magnitude and phase.
 
 - [Building netlists](netlists.md): components, sources, parameters, subcircuits
   and global nets
+- [Units](units.md): converting units, and showing results as 2.5 mA instead of 2.5 V kΩ^-1
 - [Simulations and results](simulations.md): analyses, and reading voltages,
   currents and sweeps
 - [Plots and reports](plots.md): plotting with Plots.jl and parameter tables

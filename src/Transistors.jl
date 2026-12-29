@@ -6,8 +6,8 @@ Transistors
   threshold, ...), kept automatically for every MOSFET in the circuit
 - nested DC sweeps, for families of characteristic curves
 
-This file is shared by the main and dev branches, so it only uses functions
-that exist on both: Component, Parameter, nextname, qstr, spice_name,
+This file is the same in version 1, so it only uses functions that exist in
+both: Component, Parameter, nextname, qstr, spice_name,
 analysis_kind, simx and dc_sweep.
 =#
 

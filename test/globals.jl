@@ -1,5 +1,5 @@
 #=
-Global nets (.global). Shared by the main and dev branches: self-contained,
+Global nets (.global). Self-contained,
 and without the string macros.
 =#
 @testset "Global nets" begin

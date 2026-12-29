@@ -1,5 +1,5 @@
 #=
-MOSFET tests. Shared by the main and dev branches: self-contained, and
+MOSFET tests. Self-contained, and
 without the ng""/node"" string macros (which differ between branches).
 =#
 @testset "Transistors" begin

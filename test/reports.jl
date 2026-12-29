@@ -1,5 +1,5 @@
 #=
-Parameter tables from report(). Shared by the main and dev branches.
+Parameter tables from report().
 =#
 @testset "Report tables" begin
     table(d) = sprint(io -> report(io, d))
@@ -16,13 +16,13 @@ Parameter tables from report(). Shared by the main and dev branches.
     # at most four significant digits, with a readable prefix
     @test c["R"] == ("1", "kΩ")
     @test c["fc"] == ("159.2", "Hz")
-    @test c["gm"] == ("1.185", "mA V^-1")
+    @test c["gm"] == ("1.185", "mS")
     @test c["Vov"] == ("766.7", "mV")
     @test c["Rp"] == ("599.8", "Ω")
     @test c["Rint"] == ("1.5", "kΩ")                      # integer ohms, 3//2 kΩ before
     @test c["Id"] == ("-4.7", "μA")                       # negative values get a prefix too
     @test c["tiny"] == ("-33", "fV")
-    @test c["ωc"] == ("1000", "s^-1")                     # 1/(kΩ μF) reduced to SI units
+    @test c["ωc"] == ("1000", "s⁻¹")                      # 1/(kΩ μF) simplified
 
     # plain numbers are rounded the same way
     @test c["ratio"] == ("0.6667", "")

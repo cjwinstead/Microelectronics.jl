@@ -1,5 +1,5 @@
 #=
-SPICE text and string display. Shared by the main and dev branches.
+SPICE text and string display.
 Microelectronics must not change how ordinary strings are shown: Julia's
 precompiler quotes package names with repr(), so a show(::IO, ::String)
 method here broke the precompilation of other packages' extensions.

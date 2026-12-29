@@ -3,8 +3,15 @@ using Documenter
 
 DocMeta.setdocmeta!(Microelectronics, :DocTestSetup, :(using Microelectronics); recursive=true)
 
+# tidy and show_tidy_units come from TidyUnits, so their "source" links go to its repository
+const TidyUnits = Microelectronics.TidyUnits
+const TIDY_SOURCE = pkgdir(TidyUnits) =>
+    (Documenter.Remotes.GitHub("cjwinstead", "TidyUnits.jl"), "v$(pkgversion(TidyUnits))")
+
 makedocs(;
-    modules=[Microelectronics],
+    modules=[Microelectronics, TidyUnits],
+    checkdocs_ignored_modules=[TidyUnits],
+    remotes=Dict(TIDY_SOURCE),
     authors="Chris Winstead <chris.winstead@usu.edu> and contributors",
     sitename="Microelectronics.jl",
     format=Documenter.HTML(;
@@ -18,24 +25,24 @@ makedocs(;
         "Home" => "index.md",
         "Guide" => [
             "Building netlists" => "netlists.md",
+            "Units" => "units.md",
             "Simulations and results" => "simulations.md",
             "Plots and reports" => "plots.md",
             "Transistors" => "transistors.md",
             "SPICE text functions" => "text.md",
         ],
+        "Moving from version 1" => "migration.md",
         "Reference" => "reference.md",
         "Internals" => "internals.md",
     ],
     checkdocs=:exports,     # every exported name needs a docstring in the manual
 )
 
-# The dev branch (the next major version) is published under /next; main's
-# latest commit under /dev, and releases under /stable and /vX.Y. Both
-# branches list all of them so the version menu stays the same whichever
-# branch deployed last.
+# Releases are published under /stable and /vX.Y, and the latest commit on main under /dev. The
+# v1.x.x branch publishes its releases only. Both branches list the same versions, so the
+# version menu stays the same whichever one deployed last.
 deploydocs(;
     repo="github.com/cjwinstead/Microelectronics.jl",
-    devbranch="dev",
-    devurl="next",
-    versions=["stable" => "v^", "v#.#", "dev" => "dev", "next" => "next"],
+    devbranch="main",
+    versions=["stable" => "v^", "v#.#", "dev" => "dev"],
 )

@@ -2,7 +2,7 @@
 @table returns a ParameterTable. It is displayed as a report table, while
 OrderedDicts (and other dictionaries) keep their usual display, so that
 loading Microelectronics changes nothing for other packages.
-Shared by the main and dev branches.
+(Version 1 has the same tests.)
 =#
 const OrderedDict = Microelectronics.OrderedDict
 

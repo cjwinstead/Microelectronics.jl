@@ -2,33 +2,76 @@
 
 [![Stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://cjwinstead.github.io/Microelectronics.jl/stable/)
 [![Dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://cjwinstead.github.io/Microelectronics.jl/dev/)
-[![Next](https://img.shields.io/badge/docs-next-blue.svg)](https://cjwinstead.github.io/Microelectronics.jl/next/)
-[![Build Status](https://github.com/cjwinstead/Microelectronics.jl/actions/workflows/CI.yml/badge.svg?branch=dev)](https://github.com/cjwinstead/Microelectronics.jl/actions/workflows/CI.yml?query=branch%3Adev)
+[![Build Status](https://github.com/cjwinstead/Microelectronics.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/cjwinstead/Microelectronics.jl/actions/workflows/CI.yml?query=branch%3Amain)
 [![Coverage](https://codecov.io/gh/cjwinstead/Microelectronics.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/cjwinstead/Microelectronics.jl)
 
-This package is intended to provide a convenient interface to `ngspice`
-from within JupyterNotebooks, JupyterLab or JupyterHub using Julia
-kernels. Microelectronics.jl relies on the NgHerb.jl package (derived
-from NgSpice.jl), with various additons that support the author's teaching 
-needs. Primary features of Microelectronics.jl include:
+Microelectronics.jl builds circuits in Julia, simulates them with
+[ngspice](https://ngspice.sourceforge.io/) through
+[NgHerb.jl](https://github.com/cjwinstead/NgHerb.jl), and reads, plots and
+tabulates the results. It was written for teaching circuit design in Jupyter
+notebooks: component values carry units (`1u"kΩ"`, `10u"nF"`), and so do the
+results.
 
-* **Netlist creation** -- SPICE elements are instantiated via a variety of Julia functions.
-* **Unitful conversions** -- set component parameters with Unitful, e.g. `1u"nF"` is rendered as `1e-9` in the netlist.
-* **Plots** -- plot recipes for simulation results (`plot(signals("in","out"))`), Bode plots
-  (`bode("out")`) and spectra. Load a plotting package to draw them: `using Microelectronics, Plots`.
+## Installation
 
-## Dependencies
+Microelectronics is registered in the
+[LEFT registry](https://github.com/cjwinstead/LEFT_registry). In Julia's
+package mode (press `]`):
 
-Microelectronics keeps its dependencies small: NgHerb (the ngspice interface),
-Unitful, OrderedCollections, RecipesBase, Reexport, and the Printf standard library.
-Plotting uses recipes, so any package that supports RecipesBase recipes can draw
-the results; Plots.jl is the usual choice:
+```
+pkg> registry add https://github.com/cjwinstead/LEFT_registry
+pkg> add Microelectronics
+```
+
+`using Microelectronics` also loads Unitful (for `u"..."` units). To draw plots, install and load
+Plots.jl as well.
+
+Updating from version 1? See
+[Moving from version 1](https://cjwinstead.github.io/Microelectronics.jl/stable/migration/). Version 1
+gets fixes only, on the `v1.x.x` branch; to stay with it, use `pkg> add Microelectronics@1`.
+
+## Example
+
+An RC low-pass filter: build it, simulate its frequency response, and find
+the cutoff frequency.
 
 ```julia
 using Microelectronics, Plots
+show_tidy_units()                 # show results as 2.5 mA, not 2.5 V kΩ^-1
 
-build_netlist(; sources=[Vsin("VIN","in",0; amplitude=1u"V", frequency=1u"kHz")],
-                components=[Resistor("R1","in","out",1u"kΩ"), Capacitor("C1","out",0,100u"nF")])
-simulate(:tran; tstep=10u"μs", tmax=2u"ms")
-plot(signals("in", "out", "VIN"))       # voltages and the source current
+n = Netlist(title="RC low-pass",
+            sources=[Vac("in", "in", 0)],
+            components=[Resistor("R1", "in", "out", 1u"kΩ"),
+                        Capacitor("C1", "out", 0, 1u"μF")])
+load_netlist(n)
+simulate(:ac; start=10u"Hz", stop=100u"kHz", steps=10)
+
+measure(:cutoff; name="out")      # 159.4 Hz
+bode("out")                       # magnitude and phase plots
 ```
+
+## Features
+
+- **Netlists from Julia objects**: resistors, capacitors, inductors, diodes,
+  MOSFETs, op-amps, controlled sources, and DC, AC, sine, pulse and PWL
+  sources, with values in any units. Parameters, subcircuits with default
+  parameters, and global nets.
+- **SPICE text functions** (`resistor`, `vsin`, `build_netlist`, ...) that
+  return netlist lines as text, for writing netlists line by line.
+- **Simulations**: operating point, transient, DC sweeps (including nested
+  sweeps for families of curves) and AC analyses.
+- **Results with units**: `node"out"`, `i"VDD"`, `dB"out"` and `phase"out"`,
+  MOSFET operating points with `device_values`, and measurements such as
+  gain, slew rate and cutoff frequency.
+- **Plots and tables**: `plot(signals("in", "out"))`, Bode plots, spectra, and
+  parameter tables with `@table` and `report`. Plots are recipes, so the
+  package itself doesn't depend on Plots.jl.
+- **Readable units**: with `show_tidy_units()`, `5u"V"/2u"kΩ"` shows as `2.5 mA`.
+- **A model library** with op-amp subcircuits, diodes, BJTs and MOSFETs,
+  included in every netlist.
+
+## Documentation
+
+The [documentation](https://cjwinstead.github.io/Microelectronics.jl/stable/)
+has a guide to building netlists, running simulations and plotting results,
+and a reference for every function.

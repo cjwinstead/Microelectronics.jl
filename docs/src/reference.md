@@ -126,6 +126,8 @@ dB20
 
 ## Units
 
+See also [`tidy`](@ref) and [`show_tidy_units`](@ref).
+
 ```@docs
 Hz
 rad

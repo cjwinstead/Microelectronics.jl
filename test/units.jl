@@ -100,7 +100,11 @@
         @test scaled(scale_s(1e-9u"s"))           == (1, u"ns")
         @test scaled(scale_quantity(0.0047u"A"))  == (4.7, u"mA")
         @test scaled(scale_quantity(3.3e-3u"V"))  == (3.3, u"mV")
-        @test scaled(scale_quantity(2e-3u"A/V"))  == (2, u"mA/V")
+        @test scaled(scale_quantity(2e-3u"A/V"))  == (2, u"mS")
+        @test scaled(scale_quantity(2u"mW"*0.1))  == (200, u"μW")
+        @test scaled(scale_quantity(3e-12u"C"))   == (3, u"pC")
+        @test scaled(scale_quantity(5u"V"/2u"kΩ")) == (2.5, u"mA")
+        @test scale_quantity(uconvert(u"V", 1500u"mV")) === 1.5u"V"   # not 3//2 V
         @test scaled(scale_quantity(1e4u"rad/s")) == (10, u"krad/s")
         @test scaled(scale_quantity(5e-12u"F"))   == (5, u"pF")
         @test scale_quantity(1u"kg") == 1u"kg"    # no rule: returned unchanged
@@ -129,10 +133,32 @@
         @test !istransconductance(1u"Ω")
     end
 
-    @testset "=> converts quantities" begin
-        @test (1u"mV" => u"V") ≈ 0.001u"V"
-        @test (1u"ms" => u"μs") ≈ 1000u"μs"
-        @test ("a" => 1) isa Pair           # ordinary pairs are unaffected
+    @testset "Converting units" begin
+        @test (500u"mV" |> u"V") == 0.5u"V"
+        # `=>` converted units in version 1. Here it only makes pairs, as everywhere in Julia.
+        @test (1u"V" => u"mV") isa Pair && (5 => u"V") isa Pair
+        @test Dict(1u"V" => u"mV")[1u"V"] == u"mV"
+    end
+
+    @testset "Tidy units" begin
+        plain(x) = Base.invokelatest(repr, MIME"text/plain"(), x)
+        I = 5u"V"/2u"kΩ"
+        before = plain(I)
+        @test before == "2.5 V kΩ^-1" || Sys.isapple()          # loading the package changes nothing
+        @test unit(tidy(I)) == u"mA"
+        try
+            show_tidy_units()
+            @test plain(I) == "2.5 mA" && plain(2*100u"μA"/0.2u"V") == "1.0 mS"
+            # netlists and tables don't depend on how quantities are displayed
+            @test isradps(1u"krad/s") && isHz(1u"kHz") && !isHz(1/(1u"kΩ"*1u"nF"))
+            @test tstr(Vsin("in", 1, 0; frequency=2π*1000u"rad/s", phase=π/2*u"rad")) == "Vin 1 0 SIN (0,0.005,1000,0,0,90)"
+            @test tstr(Resistor("R1", 1, 0, 2.2u"kΩ")) == "R1 1 0 2200"
+            simulate_circuit(:op; sources=[Vdc("V1",1,0,1u"V")], components=[Resistor("R1",1,2,1u"kΩ"), Resistor("R2",2,0,1u"kΩ")])
+            @test plain(node"2") == "1-element Vector:\n 500.0 mV"
+        finally
+            show_tidy_units(false)
+        end
+        @test plain(I) == before
     end
 
     @testset "device_prefix" begin
